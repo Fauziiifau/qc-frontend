@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { AlertTriangle, ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, BadgeCheck, ListChecks, Pencil, Plus, Trash2 } from 'lucide-react';
 import RpnBadge from '../components/fmea/RpnBadge';
 import ConfirmDialog from '../components/fmea/ConfirmDialog';
 import ItemFormModal from '../components/fmea/ItemFormModal';
+import ActionPanel from '../components/fmea/ActionPanel';
 import { cardClass, inputClass, inputErrorClass, labelClass, primaryButton } from '../components/fmea/formStyles';
 import {
   checkFmeaNumber, createFmeaDocument, deleteFmeaItem, getFmeaCriteria, getFmeaDocument,
-  getRecommendationOptions, readApiError, updateFmeaDocument,
+  getRecommendationOptions, readApiError, updateFmeaDocument, validateFmeaItem,
 } from '../services/fmeaService';
 import { getAllParts, getMasterDefects } from '../services/masterDataService';
 import { FMEA_RULES, VALIDATION_LABEL } from '../utils/fmeaRules';
@@ -58,6 +59,9 @@ function FmeaDocumentPage({ id }) {
   const [modal, setModal] = useState(null); // { item } untuk edit, { item: null } untuk tambah
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [actionItem, setActionItem] = useState(null); // item yang panel tindakannya sedang dibuka
+  const [toValidate, setToValidate] = useState(null);
+  const [validating, setValidating] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -140,6 +144,20 @@ function FmeaDocumentPage({ id }) {
   const onItemSaved = () => {
     setModal(null);
     setReloadKey(k => k + 1);
+  };
+
+  const confirmValidate = async () => {
+    setValidating(true);
+    try {
+      await validateFmeaItem(toValidate.id);
+      toast.success('Item divalidasi.');
+      setToValidate(null);
+      setReloadKey(k => k + 1);
+    } catch (err) {
+      toast.error(readApiError(err, 'Gagal memvalidasi item.').message);
+    } finally {
+      setValidating(false);
+    }
   };
 
   const confirmDeleteItem = async () => {
@@ -287,7 +305,7 @@ function FmeaDocumentPage({ id }) {
               <div>
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white">Item FMEA ({items.length})</h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Nilai S di kolom merah bila ≥ {FMEA_RULES.severityPriority}. Geser tabel ke samping untuk melihat semua kolom.
+                  Nilai S di kolom merah bila ≥ {FMEA_RULES.severityPriority}. Action Results berisi tindakan Done terakhir. Geser tabel ke samping untuk melihat semua kolom.
                 </p>
               </div>
               <button type="button" onClick={() => setModal({ item: null })} className={primaryButton}>
@@ -301,7 +319,7 @@ function FmeaDocumentPage({ id }) {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-[2200px] w-full text-xs text-slate-700 dark:text-slate-300 border-collapse">
+                <table className="min-w-[2700px] w-full text-xs text-slate-700 dark:text-slate-300 border-collapse">
                   <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 font-bold">
                     <tr>
                       <th rowSpan={2} className={TH}>No</th>
@@ -317,6 +335,7 @@ function FmeaDocumentPage({ id }) {
                       <th rowSpan={2} className={TH}>RPN</th>
                       <th rowSpan={2} className={`${TH} min-w-[180px]`}>Recommended Action</th>
                       <th rowSpan={2} className={`${TH} min-w-[130px]`}>Responsibility & Target Date</th>
+                      <th colSpan={5} className={TH}>Action Results</th>
                       <th rowSpan={2} className={`${TH} min-w-[150px]`}>Poka-Yoke</th>
                       <th rowSpan={2} className={`${TH} min-w-[110px]`}>Jenis Defect</th>
                       <th rowSpan={2} className={TH}>Status</th>
@@ -326,12 +345,20 @@ function FmeaDocumentPage({ id }) {
                       <th className={`${TH} min-w-[160px]`}>Preventive</th>
                       <th className={TH}>O</th>
                       <th className={`${TH} min-w-[160px]`}>Deteksi</th>
+                      <th className={`${TH} min-w-[180px]`}>Action Taken</th>
+                      <th className={TH}>S</th>
+                      <th className={TH}>O</th>
+                      <th className={TH}>D</th>
+                      <th className={TH}>RPN</th>
                     </tr>
                   </thead>
                   <tbody>
                     {items.map((it, index) => {
                       const status = VALIDATION_LABEL[it.validationStatus] || VALIDATION_LABEL.DRAFT;
-                      const canDelete = isAdmin || it.validationStatus !== 'VALIDATED';
+                      const isValidated = it.validationStatus === 'VALIDATED';
+                      const canEdit = isAdmin || !isValidated;
+                      const canDelete = isAdmin || !isValidated;
+                      const result = it.actionResult;
                       return (
                         <tr key={it.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
                           <td className={`${TD} text-center`}>{it.sortOrder ?? index + 1}</td>
@@ -352,16 +379,42 @@ function FmeaDocumentPage({ id }) {
                             {it.responsibility}
                             {it.targetDate && <span className="block text-slate-500">{formatDate(it.targetDate)}</span>}
                           </td>
+                          <td className={TD}>
+                            {result ? (
+                              <>
+                                {result.actionTaken}
+                                <span className="block text-slate-500">{formatDate(result.completedDate)}</span>
+                                {result.detectionOnly && <span className="block font-semibold text-orange-700 dark:text-orange-400">Hanya Detection</span>}
+                              </>
+                            ) : <span className="text-slate-400">-</span>}
+                          </td>
+                          <td className={`${TD} text-center font-bold`}>{result?.severityAfter ?? ''}</td>
+                          <td className={`${TD} text-center font-bold`}>{result?.occurrenceAfter ?? ''}</td>
+                          <td className={`${TD} text-center font-bold`}>{result?.detectionAfter ?? ''}</td>
+                          <td className={`${TD} text-center`}>{result ? <RpnBadge rpn={result.rpnAfter} /> : ''}</td>
                           <td className={TD}>{it.pokaYoke || <span className="text-slate-400">Belum diisi</span>}</td>
                           <td className={TD}>{it.defectTypeName || <span className="text-slate-400">-</span>}</td>
                           <td className={`${TD} text-center`}>
                             <span className={`inline-block rounded-lg px-2 py-1 text-[11px] font-bold text-white ${status.className}`}>{status.label}</span>
+                            {isValidated && it.validatedBy && <span className="block mt-1 text-[11px] text-slate-500">oleh {it.validatedBy}</span>}
                           </td>
                           <td className={`${TD} text-center whitespace-nowrap`}>
-                            <button type="button" onClick={() => setModal({ item: it })} aria-label={`Edit item ${index + 1}`}
-                              className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg">
-                              <Pencil size={15} />
+                            <button type="button" onClick={() => setActionItem(it)} aria-label={`Tindakan item ${index + 1}`} title="Tindakan perbaikan"
+                              className="p-2 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg">
+                              <ListChecks size={15} />
                             </button>
+                            {isAdmin && !isValidated && (
+                              <button type="button" onClick={() => setToValidate(it)} aria-label={`Validasi item ${index + 1}`} title="Validasi"
+                                className="p-2 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg">
+                                <BadgeCheck size={15} />
+                              </button>
+                            )}
+                            {canEdit && (
+                              <button type="button" onClick={() => setModal({ item: it })} aria-label={`Edit item ${index + 1}`} title="Edit"
+                                className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg">
+                                <Pencil size={15} />
+                              </button>
+                            )}
                             {canDelete && (
                               <button type="button" onClick={() => setToDelete(it)} aria-label={`Hapus item ${index + 1}`}
                                 className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg">
@@ -393,6 +446,29 @@ function FmeaDocumentPage({ id }) {
           onSaved={onItemSaved}
         />
       )}
+
+      {actionItem && (
+        <ActionPanel
+          key={actionItem.id}
+          item={actionItem}
+          partId={doc.partId}
+          criteria={refs.criteria}
+          onClose={() => setActionItem(null)}
+          onChanged={() => setReloadKey(k => k + 1)}
+        />
+      )}
+
+      <ConfirmDialog
+        open={Boolean(toValidate)}
+        title="Validasi Item FMEA"
+        message={toValidate ? `Item "${toValidate.potentialFailureMode}" akan ditandai Validated. Setelah itu hanya Admin yang bisa mengedit atau menghapusnya.` : ''}
+        confirmLabel="Ya, Validasi"
+        busyLabel="Memvalidasi..."
+        tone="primary"
+        busy={validating}
+        onCancel={() => setToValidate(null)}
+        onConfirm={confirmValidate}
+      />
 
       <ConfirmDialog
         open={Boolean(toDelete)}

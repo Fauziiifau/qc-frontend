@@ -38,6 +38,18 @@ export const VALIDATION_LABEL = {
   VALIDATED: { label: 'Validated', className: 'bg-blue-600' },
 };
 
+export const ACTION_STATUS = {
+  OPEN: { label: 'Open', className: 'bg-slate-600' },
+  IN_PROGRESS: { label: 'In Progress', className: 'bg-orange-600' },
+  DONE: { label: 'Done', className: 'bg-emerald-700' },
+};
+
+/** Panduan: perbaikan yang hanya menurunkan Detection (S dan O tetap) kurang dianjurkan. */
+export const isDetectionOnly = (before, after) => Boolean(before && after
+  && Number(after.severity) === Number(before.severity)
+  && Number(after.occurrence) === Number(before.occurrence)
+  && Number(after.detection) < Number(before.detection));
+
 export const MATCH_LABEL = {
   PART: 'Cocok part + proses + defect',
   PROSES_DEFECT: 'Cocok proses + defect',

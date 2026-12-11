@@ -17,6 +17,12 @@ export const createFmeaItem = (documentId, data) =>
   api.post(`/fmea/documents/${documentId}/items`, data).then(res => res.data);
 export const updateFmeaItem = (itemId, data) => api.put(`/fmea/items/${itemId}`, data).then(res => res.data);
 export const deleteFmeaItem = (itemId) => api.delete(`/fmea/items/${itemId}`);
+export const validateFmeaItem = (itemId) => api.post(`/fmea/items/${itemId}/validate`).then(res => res.data);
+
+// TINDAKAN PERBAIKAN (ACTION HISTORY)
+export const getItemActions = (itemId) => api.get(`/fmea/items/${itemId}/actions`).then(res => res.data);
+export const createItemAction = (itemId, data) => api.post(`/fmea/items/${itemId}/actions`, data).then(res => res.data);
+export const updateItemAction = (actionId, data) => api.put(`/fmea/actions/${actionId}`, data).then(res => res.data);
 
 // LIBRARY REKOMENDASI PERBAIKAN
 export const searchRecommendations = (params) =>

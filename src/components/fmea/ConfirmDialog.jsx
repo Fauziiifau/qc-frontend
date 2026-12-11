@@ -1,7 +1,12 @@
 import { createPortal } from 'react-dom';
 
 /** Dialog konfirmasi untuk aksi merusak, mengikuti modal hapus di Master Data. */
-export default function ConfirmDialog({ open, title, message, confirmLabel = 'Ya, Hapus', onCancel, onConfirm, busy }) {
+export default function ConfirmDialog({
+  open, title, message, confirmLabel = 'Ya, Hapus', busyLabel = 'Menghapus...', tone = 'danger', onCancel, onConfirm, busy,
+}) {
+  const toneClass = tone === 'primary'
+    ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20'
+    : 'bg-rose-600 hover:bg-rose-700 shadow-rose-500/20';
   if (!open) return null;
   // Portal ke body supaya tidak tertutup navbar (konten Layout berada di stacking context z-10).
   return createPortal(
@@ -17,8 +22,8 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Ya
             Batal
           </button>
           <button type="button" onClick={onConfirm} disabled={busy}
-            className="flex-1 py-3 font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-lg shadow-rose-500/20 transition-all active:scale-95 disabled:opacity-50">
-            {busy ? 'Menghapus...' : confirmLabel}
+            className={`flex-1 py-3 font-bold text-white rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50 ${toneClass}`}>
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

@@ -158,6 +158,11 @@ export default function ItemFormModal({ documentId, partId, item, criteria, defe
         </div>
 
         <div className="overflow-y-auto px-5 md:px-6 py-5 space-y-6">
+          {item?.validationStatus === 'VALIDATED' && (
+            <p className="rounded-xl border border-orange-300 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/30 px-4 py-3 text-sm font-semibold text-orange-800 dark:text-orange-300">
+              Item ini sudah divalidasi. Menyimpan perubahan akan mengembalikan status ke Draft dan perlu divalidasi ulang.
+            </p>
+          )}
           <section className="grid grid-cols-1 md:grid-cols-6 gap-4">
             <div className="md:col-span-1">
               <Field label="No" name="sortOrder" error={errors.sortOrder}>
