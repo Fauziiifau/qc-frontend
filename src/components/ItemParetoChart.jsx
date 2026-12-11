@@ -15,9 +15,10 @@ const shorten = (value, limit) => {
  * Pareto kombinasi Part + Jenis Defect berdasarkan total unit NG.
  * Endpoint /dashboard/pareto-items sudah mengembalikan defects[] per item.
  */
-export default function ItemParetoChart({ startDate, endDate }) {
+export default function ItemParetoChart({ startDate, endDate, initialItemId }) {
   const [items, setItems] = useState([]);
-  const [selectedId, setSelectedId] = useState('all');
+  // initialItemId opsional (dipakai Risk Analysis untuk memilih part awal); Dashboard tidak mengirimnya.
+  const [selectedId, setSelectedId] = useState(initialItemId ? String(initialItemId) : 'all');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 

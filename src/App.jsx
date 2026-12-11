@@ -13,6 +13,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Profile from './pages/Profile';
 import FmeaList from './pages/FmeaList';
 import FmeaDocument from './pages/FmeaDocument';
+import RiskAnalysis from './pages/RiskAnalysis';
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
             <Route path="/fmea" element={<FmeaList />} />
             <Route path="/fmea/baru" element={<FmeaDocument />} />
             <Route path="/fmea/:id" element={<FmeaDocument />} />
+            <Route path="/risk-analysis" element={<RiskAnalysis />} />
           </Route>
         </Routes>
       </BrowserRouter>

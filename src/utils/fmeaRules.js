@@ -7,6 +7,7 @@ export const FMEA_RULES = {
   maxRating: 10,
   severityPriority: 7, // S >= 7 ditandai prioritas
   occurrenceStrict: 8, // O > 8 perlu kontrol ketat (SPC / inspeksi 100%)
+  paretoCutoff: 80, // defect dipilih selama kumulatif sebelumnya < 80%
   rpnLevels: [
     // Diurutkan dari ambang tertinggi. RPN >= min masuk level tersebut.
     { key: 'TINGGI', label: 'Tinggi', min: 100, className: 'bg-rose-600' },

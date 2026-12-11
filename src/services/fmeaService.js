@@ -28,6 +28,11 @@ export const createRecommendation = (data) => api.post('/fmea/recommendations', 
 export const updateRecommendation = (id, data) => api.put(`/fmea/recommendations/${id}`, data).then(res => res.data);
 export const deleteRecommendation = (id) => api.delete(`/fmea/recommendations/${id}`);
 
+// RISK ANALYSIS (Pareto + FMEA)
+export const getRiskAnalysis = (params) => api.get('/risk-analysis', { params }).then(res => res.data);
+export const updatePokaYoke = (itemId, pokaYoke) =>
+  api.patch(`/risk-analysis/items/${itemId}/poka-yoke`, { pokaYoke }).then(res => res.data);
+
 /** Pesan error dari backend FMEA: { message, errors: { field: pesan } }. */
 export const readApiError = (error, fallback) => ({
   message: error?.response?.data?.message || fallback,

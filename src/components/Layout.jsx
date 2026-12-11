@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
-import { PenTool, MessageSquare, Database, FileText, AlignLeft, X, User, Settings, LogOut, LayoutDashboard, ChevronDown, ClipboardList } from 'lucide-react';
+import { PenTool, MessageSquare, Database, FileText, AlignLeft, X, User, Settings, LogOut, LayoutDashboard, ChevronDown, ClipboardList, ShieldAlert } from 'lucide-react';
 import LogoGambar from '../images/LogoQCMDAS.jpeg';
 function Layout() {
   const location = useLocation();
@@ -185,6 +185,10 @@ function Layout() {
           <Link to="/fmea" onClick={closeSidebar} className={`flex items-center gap-3 px-4 py-4 rounded-xl font-semibold transition-all ${location.pathname.startsWith('/fmea') ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white'}`}>
             <ClipboardList size={20} />
             Master FMEA
+          </Link>
+          <Link to="/risk-analysis" onClick={closeSidebar} className={`flex items-center gap-3 px-4 py-4 rounded-xl font-semibold transition-all ${location.pathname === '/risk-analysis' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white'}`}>
+            <ShieldAlert size={20} />
+            Risk Analysis
           </Link>
           {/* OPERATOR hanya melihat tab Rekomendasi Perbaikan di Master Data. */}
           {!isAdmin && (
