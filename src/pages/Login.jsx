@@ -67,8 +67,8 @@ function Login() {
         <div className="min-h-screen bg-gradient-to-br from-blue-600 via-blue-500 via-70% to-white flex items-center justify-center p-6">
             <div className="bg-white p-10 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md">
                 <div className="text-center mb-8">
-                    <h1 className="text-3xl font-black text-slate-800 tracking-tighter uppercase">QC MONITORING</h1>
-                    <p className="text-slate-500 font-medium mt-1">Defect Analysis System</p>
+                    <h1 className="text-3xl font-black text-slate-800 tracking-tighter uppercase">MONIDA</h1>
+                    <p className="text-slate-500 font-medium mt-1">Monitoring Defect Analyst</p>
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-6">
