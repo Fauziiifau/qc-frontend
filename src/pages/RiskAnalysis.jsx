@@ -202,9 +202,9 @@ function RiskAnalysis() {
                 <p className="py-6 text-sm text-slate-500">Belum ada item FMEA untuk part ini.</p>
               ) : (
                 <div className="overflow-x-auto pb-2" aria-label="Grafik RPN per failure mode">
-                  <div style={{ minWidth: Math.max(760, rpnChart.length * 70), height: 380 }}>
+                  <div style={{ minWidth: Math.max(760, rpnChart.length * 70), height: 400 }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={rpnChart} margin={{ top: 18, right: 20, left: 0, bottom: 110 }}>
+                      <BarChart data={rpnChart} margin={{ top: 18, right: 20, left: 0, bottom: 8 }}>
                         <CartesianGrid stroke="#475569" strokeDasharray="3 4" />
                         <XAxis dataKey="key" interval={0} angle={-35} textAnchor="end" height={130}
                           tick={{ fill: '#94a3b8', fontSize: 11 }}
