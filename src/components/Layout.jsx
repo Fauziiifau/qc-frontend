@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { PenTool, MessageSquare, Database, FileText, AlignLeft, X, User, Settings, LogOut, LayoutDashboard, ChevronDown } from 'lucide-react';
-import LogoGambar from '../images/LogoQCMDAS.png';
-
+import LogoGambar from '../images/LogoQCMDAS.jpeg';
 function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -54,8 +53,8 @@ function Layout() {
             <AlignLeft size={24} />
           </button>
           <div>
-            <h1 className={`text-xl font-black tracking-wider ${navText}`}>QC MONITORING</h1>
-            <p className={`text-xs ${navSubText} font-medium select-none hidden sm:block`}>Defect Analysis System</p>
+            <h1 className={`text-xl font-black tracking-wider ${navText}`}>MONIDA</h1>
+            <p className={`text-xs ${navSubText} font-medium select-none hidden sm:block`}>Monitoring Defect Analyst</p>
           </div>
         </div>
 
